@@ -39,7 +39,8 @@ class PepSpider(scrapy.Spider):
 
         status_node = response.css('dt:contains("Status")')
         if status_node:
-            status = status_node.xpath('following-sibling::dd[1]//text()').get()
+            status = status_node.xpath(
+                'following-sibling::dd[1]//text()').get()
             status = (status or '').strip() or 'Unknown'
         else:
             status = 'Unknown'

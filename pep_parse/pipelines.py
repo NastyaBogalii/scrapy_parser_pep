@@ -23,9 +23,10 @@ class PepParsePipeline:
 
     def close_spider(self, spider):
         time_str = datetime.now().strftime(DATETIME_FORMAT)
-        file_path = RESULTS_DIR / STATUS_SUMMARY_FILE_TEMPLATE.format(time=time_str)
-        with open(
-            file_path, mode='w', encoding='utf-8', newline='') as csvfile:
+        file_path = RESULTS_DIR / STATUS_SUMMARY_FILE_TEMPLATE.format(
+            time=time_str)
+        with open(file_path, mode='w',
+                  encoding='utf-8', newline='') as csvfile:
             writer = csv.writer(
                 csvfile,
                 dialect=csv.unix_dialect,
