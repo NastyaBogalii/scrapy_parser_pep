@@ -26,6 +26,7 @@ git clone git@github.com:NastyaBogalii/scrapy_parser_pep.git
 
 2. Создайте и активируйте виртуальное окружение
 ```
+cd scrapy_parser_pep
 python -m venv venv
 source venv/bin/activate          # Linux / macOS
 venv\Scripts\activate             # Windows

@@ -1,58 +1,50 @@
 import re
-from urllib.parse import urljoin
-
 import scrapy
-
 from pep_parse.items import PepParseItem
 
 
 class PepSpider(scrapy.Spider):
     name = 'pep'
     allowed_domains = ['peps.python.org']
-    start_urls = ['https://peps.python.org/']
+    start_urls = [f'https://{domain}/' for domain in allowed_domains]
 
     def parse(self, response):
-        tables = response.css('table.pep-zero-table tbody')
-        for tbody in tables:
-            for row in tbody.css('tr'):
-                abbr = row.css('td:first-child abbr::attr(title)').get()
-                status = abbr.strip() if abbr else 'Unknown'
+        rows = response.css('table.pep-zero-table tbody tr')
+        for row in rows:
+            href = row.css('td:nth-child(2) a::attr(href)').get()
+            if href:
+                full_url = response.urljoin(href)
+                yield scrapy.Request(full_url, callback=self.parse_pep)
 
-                link_elem = row.css('td:nth-child(2) a.pep.reference.internal')
-                href = link_elem.attrib.get('href')
-                if not href:
-                    continue
+    def parse_pep(self, response):
+        name = response.css('h1.page-title::text').get()
+        if not name:
+            return
 
-                pep_url = urljoin(response.url, href)
+        number_match = re.search(r'\bPEP\s+(\d+)\b', name, re.IGNORECASE)
+        if not number_match:
+            url_match = re.search(r'/pep-(\d+)/', response.url)
+            if not url_match:
+                return
+            number = url_match.group(1).zfill(4)
+        else:
+            number = number_match.group(1).zfill(4)
 
-                title_elem = row.css('td:nth-child(3) a::text').get()
-                name = title_elem.strip() if title_elem else 'Unknown title'
+        clean_name = re.sub(
+            r'^PEP\s*[-–—]?\s*\d+\s*[:–—\-]?\s*',
+            '',
+            name,
+            flags=re.IGNORECASE
+        ).strip()
 
-                yield scrapy.Request(
-                    pep_url,
-                    callback=self.parse_pep,
-                    cb_kwargs={'initial_status': status, 'name': name},
-                )
-
-    def parse_pep(self, response, initial_status, name):
-        item = PepParseItem()
-
-        match = re.search(r'pep-(\d+)', response.url)
-        number = match.group(1) if match else 'Unknown'
-        status_candidate = None
-        dl = response.css('dl.rfc2822.field-list.simple')
-        if dl:
-            for dt in dl.css('dt'):
-                if dt.css('::text').get().strip() == 'Status':
-                    dd = dt.xpath('following-sibling::dd[1]')
-                    if dd:
-                        status_candidate = dd.css('::text').get().strip()
-                        break
-
-        status = status_candidate if status_candidate else initial_status
-
-        item['number'] = number
-        item['name'] = name
-        item['status'] = status
-
-        return item
+        status_node = response.css('dt:contains("Status")')
+        if status_node:
+            status = status_node.xpath('following-sibling::dd[1]//text()').get()
+            status = (status or '').strip() or 'Unknown'
+        else:
+            status = 'Unknown'
+        yield PepParseItem({
+            'number': number,
+            'name': clean_name,
+            'status': status,
+        })
