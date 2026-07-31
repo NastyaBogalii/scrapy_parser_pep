@@ -1,16 +1,20 @@
 import datetime
 
-from .constants import (
-    RESULTS_DIR_NAME,
-    DATETIME_FORMAT,
-)
+from pathlib import Path
 
-time_str = datetime.datetime.now().strftime(DATETIME_FORMAT)
+
+BASE_DIR = Path(__file__).parent.parent
+RESULTS_DIR_NAME = 'results'
+RESULTS_DIR = BASE_DIR / RESULTS_DIR_NAME
+
+STATUS_SUMMARY_FILE_TEMPLATE = 'status_summary_{time}.csv'
+
+DATETIME_FORMAT = '%Y-%m-%d_%H-%M-%S'
 
 BOT_NAME = 'pep_parse'
-
-SPIDER_MODULES = [f'{BOT_NAME}.spiders']
-NEWSPIDER_MODULE = f'{BOT_NAME}.spiders'
+SPIDERS_NAME = f'{BOT_NAME}.spiders'
+SPIDER_MODULES = [SPIDERS_NAME]
+NEWSPIDER_MODULE = SPIDERS_NAME
 
 ROBOTSTXT_OBEY = True
 
