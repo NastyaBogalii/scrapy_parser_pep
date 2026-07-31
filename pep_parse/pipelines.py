@@ -25,11 +25,10 @@ class PepParsePipeline:
         with open(file_path, mode='w',
                   encoding='utf-8', newline='') as csvfile:
             csv.writer(
-            csvfile,
-            dialect=csv.unix_dialect,
-            quoting=csv.QUOTE_MINIMAL,
-        ).writerows([
-            ['Статус', 'Количество'],
-            *self.results.items(),
-            ['Total', sum(self.results.values())],
-        ])
+                csvfile,
+                dialect=csv.unix_dialect,
+                quoting=csv.QUOTE_MINIMAL,
+                ).writerows([
+                    ['Статус', 'Количество'],
+                    *self.results.items(),
+                    ['Total', sum(self.results.values())],])
