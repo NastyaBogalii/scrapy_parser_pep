@@ -31,4 +31,5 @@ class PepParsePipeline:
                 ).writerows([
                     ['Статус', 'Количество'],
                     *self.results.items(),
-                    ['Total', sum(self.results.values())],])
+                    ['Total', sum(self.results.values())]
+                    ])
