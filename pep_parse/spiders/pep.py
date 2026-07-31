@@ -43,6 +43,7 @@ class PepSpider(scrapy.Spider):
             status = (status or '').strip() or 'Unknown'
         else:
             status = 'Unknown'
+
         yield PepParseItem({
             'number': number,
             'name': clean_name,
